@@ -271,6 +271,18 @@ html[data-wide] #stage{box-shadow:0 0 0 1px rgba(255,255,255,.05),0 30px 80px rg
 .float.big{font-size:22px}
 @keyframes floatUp{0%{opacity:0;transform:translate(-50%,-40%) scale(.8)}22%{opacity:1;transform:translate(-50%,-62%) scale(1.06)}100%{opacity:0;transform:translate(-50%,-150%) scale(1)}}
 
+#cutBanner{
+  position:absolute;left:50%;top:26%;z-index:6;transform:translate(-50%,-50%) rotate(-2deg) scale(.9);
+  min-width:66%;max-width:88%;padding:12px 16px 13px;text-align:center;
+  background:linear-gradient(180deg,#fdf6e6,#f0dfc0);color:#3a2415;border-radius:12px;
+  box-shadow:0 16px 34px rgba(0,0,0,.55),inset 0 0 0 1px rgba(58,36,21,.1);
+  opacity:0;pointer-events:none;transition:opacity .22s,transform .28s cubic-bezier(.2,1.4,.4,1);
+}
+#cutBanner.on{opacity:1;transform:translate(-50%,-50%) rotate(-2deg) scale(1)}
+#cutBanner b{display:block;font-family:var(--display);font-size:24px;line-height:1.15;color:#8e3038}
+#cutBanner span{display:block;margin-top:3px;font-size:11.5px;color:#6b5442;letter-spacing:.02em}
+#cutBanner:before{content:'';position:absolute;left:6px;right:6px;top:5px;bottom:5px;border:1px dashed rgba(58,36,21,.18);border-radius:8px}
+.float.combo{font-size:26px;color:#fff0c2;letter-spacing:-.02em;text-shadow:0 3px 10px rgba(0,0,0,.9),0 0 18px rgba(255,190,90,.7)}
 #fever{
   position:absolute;left:0;right:0;top:0;bottom:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .3s;
   background:radial-gradient(120% 70% at 50% 62%,rgba(255,150,40,.26),transparent 62%);
@@ -518,6 +530,7 @@ html[data-wide] #stage{box-shadow:0 0 0 1px rgba(255,255,255,.05),0 30px 80px rg
   <div id="toastWrap"><div id="toast"></div></div>
   <div id="floats"></div>
   <div id="feverBanner"><b id="feverText"></b><small id="feverSub"></small></div>
+  <div id="cutBanner"><b id="cutBannerBig"></b><span id="cutBannerSay"></span></div>
 
   <!-- ================= start ================= -->
   <div id="start" class="overlay">
@@ -655,6 +668,7 @@ var S = {
   "trash": "TOSS",
   "poured": "batter"
  },
+ "comboPop": "COMBO ×{n}!",
  "toast": {
   "raw": "Too soft — a moment longer!",
   "rawShort": "too soft",
@@ -878,7 +892,8 @@ var S = {
     over: function () { tone(392, 0.2, 'sine', 0.09); tone(311, 0.22, 'sine', 0.09, 0.16); tone(247, 0.42, 'sine', 0.08, 0.34); },
     shutter: function () { tone(1700, 0.03, 'square', 0.05); tone(900, 0.05, 'square', 0.06, 0.035); tone(1800, 0.04, 'square', 0.035, 0.09); },
     print: function () { tone(150, 0.06, 'square', 0.05); tone(160, 0.06, 'square', 0.04, 0.09); },
-    tap: function () { tone(880, 0.04, 'sine', 0.035); }
+    tap: function () { tone(880, 0.04, 'sine', 0.035); },
+    card: function () { tone(523, 0.12, 'sine', 0.07); tone(659, 0.12, 'sine', 0.07, 0.09); tone(784, 0.18, 'sine', 0.06, 0.18); }
   };
 
   /* ---------------- i18n ---------- */
@@ -1447,6 +1462,7 @@ var S = {
     $('comboCard').classList.remove('hot');
     void $('comboCard').offsetWidth;
     $('comboCard').classList.add('hot');
+    if (combo >= 3 && combo % 3 === 0) floater(S.comboPop.replace('{n}', combo), 1, 'combo');
     if (combo % FEVER_AT === 0) startFever();
     renderHud();
   }
@@ -1651,17 +1667,15 @@ var S = {
 
   var bannerTimer = null;
   function banner(big, say) {
-    var fb = $('feverBanner');
-    $('feverText').textContent = big;
-    $('feverSub').textContent = say;
-    fb.className = 'on';
+    var cb = $('cutBanner');
+    $('cutBannerBig').textContent = big;
+    $('cutBannerSay').textContent = say;
+    cb.classList.remove('on');
+    void cb.offsetWidth;
+    cb.classList.add('on');
     clearTimeout(bannerTimer);
-    bannerTimer = setTimeout(function () {
-      fb.classList.remove('on');
-      $('feverText').textContent = S.fever.big;
-      $('feverSub').textContent = S.fever.sub;
-    }, 1900);
-    sfx.tap();
+    bannerTimer = setTimeout(function () { cb.classList.remove('on'); }, 2400);
+    sfx.card && sfx.card();
   }
 
   /* ---------------- flow ---------------- */
