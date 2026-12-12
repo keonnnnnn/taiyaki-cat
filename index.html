@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taiyaki Cat</title>
+<meta name="theme-color" content="#101a24">
+<meta name="description" content="A free 60-second taiyaki stall game. Pick anko or custard, flip at the golden moment and serve the snowy street.">
+<link rel="canonical" href="https://keonnnnnn.github.io/taiyaki-cat/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Taiyaki Cat — a 60-second night stall game">
+<meta property="og:description" content="A free 60-second taiyaki stall game. Pick anko or custard, flip at the golden moment and serve the snowy street.">
+<meta property="og:url" content="https://keonnnnnn.github.io/taiyaki-cat/">
+<meta property="og:image" content="https://keonnnnnn.github.io/taiyaki-cat/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Taiyaki Cat — a 60-second night stall game">
+<meta name="twitter:description" content="A free 60-second taiyaki stall game. Pick anko or custard, flip at the golden moment and serve the snowy street.">
+<meta name="twitter:image" content="https://keonnnnnn.github.io/taiyaki-cat/og-image.jpg">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --ink:#2a1a10;
+  --deep:#120d08;
+  --night:#101a24;
+  --paper:#fbf3e4;
+  --paper2:#f2e6cf;
+  --amber:#f2b05a;
+  --amber2:#e08a3c;
+  --gold:#f6c86b;
+  --red:#c2543b;
+  --bean:#8e3038;
+  --custard:#f5d27a;
+  --cream:#f7e7c8;
+  --teal:#17414a;
+  --line:rgba(247,231,200,.22);
+  --display:'Jua','Jua','Arial Black','Helvetica Neue',Arial,'Apple SD Gothic Neo',sans-serif;
+  --body:'Pretendard','Apple SD Gothic Neo',-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --mono:'JetBrains Mono','Barlow Condensed','Pretendard',monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:#0a1117;
+  color:var(--cream);
+  font-family:var(--body);
+  overscroll-behavior:none;
+  touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;
+}
+#stage{
+  position:relative;
+  width:100%;
+  max-width:480px;
+  margin:0 auto;
+  min-height:100vh;
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  background:#0b1219;
+  isolation:isolate;
+}
+html[data-wide] body{background:radial-gradient(120% 80% at 50% 0%,#132030 0%,#080e13 70%)}
+html[data-wide] #stage{box-shadow:0 0 0 1px rgba(255,255,255,.05),0 30px 80px rgba(0,0,0,.6)}
+
+/* ---------- background scene ---------- */
+#bg{
+  position:absolute;inset:0;z-index:0;
+  background:url(bg.jpg) center 26%/cover no-repeat #0b1219;
+  filter:saturate(1.02) brightness(.92);
+  transform:translateZ(0);
+}
+#scrim{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(8,12,16,.62) 0%,rgba(8,12,16,.10) 22%,rgba(8,12,16,0) 38%,rgba(10,9,7,.30) 62%,rgba(12,9,6,.82) 82%,#0d0a07 100%),
+    radial-gradient(90% 60% at 50% 78%,rgba(255,168,74,.10),transparent 70%);
+}
+#snow{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;opacity:.75}
+#snow i{
+  position:absolute;top:-6%;width:5px;height:5px;border-radius:50%;
+  background:rgba(255,255,255,.85);filter:blur(.4px);
+  animation:fall linear infinite;
+}
+@keyframes fall{
+  0%{transform:translate3d(0,-10vh,0) scale(.7);opacity:0}
+  10%{opacity:.9}
+  100%{transform:translate3d(22px,110vh,0) scale(1);opacity:.25}
+}
+
+/* ---------- HUD ---------- */
+#hud{
+  position:relative;z-index:3;
+  display:flex;align-items:stretch;gap:6px;
+  padding:calc(env(safe-area-inset-top) + 9px) 10px 0;
+}
+.hudCard{
+  flex:1;min-width:0;
+  background:linear-gradient(180deg,rgba(28,20,14,.86),rgba(16,11,8,.9));
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:6px 9px 7px;
+  box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(4px);
+}
+.hudK{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:rgba(247,231,200,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hudV{display:block;font-family:var(--mono);font-weight:700;font-size:17px;line-height:1.15;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#moneyCard .hudV{color:var(--gold)}
+#timeCard{flex:1.15}
+#timeCard .hudV{color:#fff;display:flex;align-items:baseline;gap:2px}
+#timeCard .hudV small{font-size:10px;opacity:.6;font-weight:400}
+#timeCard.low .hudV{color:#ff9a76}
+.timeBar{margin-top:4px;height:4px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.timeBar i{display:block;height:100%;width:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--amber2));transition:width .12s linear}
+#timeCard.low .timeBar i{background:linear-gradient(90deg,#ff8a5c,#d6412b)}
+#comboCard .hudV{color:var(--amber)}
+#comboCard.hot{animation:comboPulse .32s ease}
+@keyframes comboPulse{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* ---------- order ---------- */
+#orderArea{
+  position:relative;z-index:3;
+  margin:12px 12px 0;
+  min-height:74px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+}
+#bubble{
+  position:relative;
+  max-width:96%;
+  background:linear-gradient(180deg,#fffaf0,#f6e9d3);
+  color:var(--ink);
+  border-radius:16px 16px 16px 4px;
+  padding:9px 14px 10px;
+  box-shadow:0 10px 22px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,255,255,.65);
+  transform:translateY(6px) scale(.96);
+  opacity:0;
+  transition:transform .26s cubic-bezier(.2,1.3,.4,1),opacity .2s;
+}
+#bubble.show{transform:translateY(0) scale(1);opacity:1}
+#bubble.gone{transform:translateY(-10px) scale(.94);opacity:0}
+#bubble:after{
+  content:'';position:absolute;left:22px;bottom:-9px;
+  width:18px;height:18px;background:#f6e9d3;
+  clip-path:polygon(0 0,100% 0,24% 100%);
+}
+#custName{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#9c7a56;margin-bottom:2px}
+#orderText{font-family:var(--display);font-size:19px;line-height:1.25;letter-spacing:-.01em;color:#3a2415}
+#orderText b{color:var(--bean);font-weight:400}
+#orderText b.custard{color:#b1741c}
+#patience{
+  position:relative;margin-top:6px;width:78%;height:5px;border-radius:4px;
+  background:rgba(0,0,0,.38);overflow:hidden;
+  opacity:0;transition:opacity .2s;
+}
+#patience.show{opacity:1}
+#patience i{display:block;height:100%;width:100%;border-radius:4px;background:linear-gradient(90deg,#7fd4a2,#4bb27a);transition:width .1s linear}
+#patience.warn i{background:linear-gradient(90deg,#ffbe5c,#e88b2e)}
+#patience.crit i{background:linear-gradient(90deg,#ff8a6a,#cf3b2a)}
+
+/* ---------- pan ---------- */
+#panArea{
+  position:relative;z-index:3;
+  flex:1 1 auto;
+  display:flex;align-items:center;justify-content:center;
+  padding:2px 8px 0;
+  min-height:0;
+}
+#panWrap{position:relative;width:min(94vw,382px);max-width:382px}
+#pan{display:block;width:100%;height:auto;border-radius:18px;touch-action:manipulation}
+#panHint{
+  position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(247,231,200,.5);white-space:nowrap;
+}
+#moldBadges{position:absolute;inset:0;pointer-events:none}
+.mbadge{
+  position:absolute;transform:translate(-50%,-50%);
+  font-family:var(--display);font-size:12px;padding:2px 8px;border-radius:99px;
+  background:rgba(255,246,230,.94);color:#3a2415;box-shadow:0 4px 10px rgba(0,0,0,.4);
+  opacity:0;transition:opacity .12s;white-space:nowrap;
+}
+.mbadge.on{opacity:1}
+.mbadge.cue{background:linear-gradient(180deg,#ffd98a,#f0a63f);color:#3a1e08;animation:bob .8s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-62%)}}
+
+/* ---------- cat ---------- */
+#catWrap{
+  position:absolute;z-index:2;left:-4px;bottom:calc(104px + env(safe-area-inset-bottom));
+  width:132px;pointer-events:none;
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,.5));
+  animation:catIdle 3.4s ease-in-out infinite;
+}
+#catWrap img{display:block;width:100%;height:auto}
+#catWrap.happy,#catWrap.bump{animation:catPop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes catIdle{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-5px) rotate(.6deg)}}
+@keyframes catPop{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-9px) scale(1.05)}100%{transform:translateY(0) scale(1)}}
+
+/* ---------- footer ---------- */
+#footer{
+  position:relative;z-index:4;
+  padding:6px 10px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(12,9,6,0),rgba(12,9,6,.72) 26%,rgba(10,7,5,.94));
+}
+#tray{
+  display:flex;gap:6px;justify-content:center;margin-bottom:7px;min-height:30px;
+}
+.traySlot{
+  position:relative;flex:1 1 0;max-width:74px;height:30px;
+  border:1px dashed rgba(247,231,200,.22);border-radius:9px;background:rgba(255,255,255,.03);
+  display:flex;align-items:center;justify-content:center;gap:4px;padding:0;
+  color:rgba(247,231,200,.25);
+}
+.traySlot svg{width:30px;height:15px;fill:currentColor;opacity:.5}
+.traySlot .qty{font-family:var(--mono);font-size:10px;font-weight:700}
+.traySlot.filled{border-style:solid;border-color:rgba(247,231,200,.3);background:rgba(255,238,206,.10);color:var(--cream)}
+.traySlot.filled svg{opacity:1}
+.traySlot.bean{color:#e88a7c}
+.traySlot.custard{color:#f3cc72}
+.traySlot.filled:active{transform:scale(.97)}
+.traySlot.miss{animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#fillBar{display:flex;gap:8px}
+.fillBtn{
+  flex:1;min-width:0;position:relative;overflow:hidden;
+  border:1px solid rgba(247,231,200,.26);
+  border-radius:14px;
+  background:linear-gradient(180deg,rgba(38,27,19,.92),rgba(20,14,10,.95));
+  color:var(--cream);
+  padding:8px 10px 9px;
+  display:flex;align-items:center;gap:8px;
+  font-family:var(--body);
+  text-align:left;
+  box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.07);
+  transition:transform .08s,border-color .16s,background .16s;
+}
+.fillBtn:active{transform:scale(.975)}
+.fillBtn .dot{width:13px;height:13px;border-radius:50%;flex:0 0 auto;box-shadow:inset 0 -2px 3px rgba(0,0,0,.35)}
+.fillBtn[data-f="0"] .dot{background:radial-gradient(circle at 35% 30%,#b8515a,#7c262f)}
+.fillBtn[data-f="1"] .dot{background:radial-gradient(circle at 35% 30%,#ffe6a8,#e2ad46)}
+.fillBtn b{display:block;font-family:var(--display);font-size:16px;font-weight:400;line-height:1.1;letter-spacing:-.01em}
+.fillBtn small{display:block;font-size:9.5px;letter-spacing:.06em;color:rgba(247,231,200,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fillBtn.sel{
+  border-color:rgba(246,200,107,.9);
+  background:linear-gradient(180deg,rgba(92,60,26,.95),rgba(42,27,14,.97));
+  box-shadow:0 0 0 1px rgba(246,200,107,.5),0 8px 18px rgba(0,0,0,.45);
+}
+.fillBtn.sel b{color:var(--gold)}
+
+/* ---------- fx ---------- */
+#toastWrap{position:absolute;left:0;right:0;top:33%;z-index:6;display:flex;justify-content:center;pointer-events:none}
+#toast{
+  max-width:88%;padding:7px 15px;border-radius:99px;
+  background:rgba(14,10,7,.9);border:1px solid rgba(247,231,200,.22);
+  font-family:var(--display);font-size:14px;color:var(--cream);
+  opacity:0;transform:translateY(8px) scale(.94);transition:opacity .18s,transform .18s;white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translateY(0) scale(1)}
+#toast.good{border-color:rgba(246,200,107,.6);color:var(--gold)}
+#toast.bad{border-color:rgba(226,106,74,.55);color:#ffb49a}
+#floats{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.float{
+  position:absolute;transform:translate(-50%,-50%);
+  font-family:var(--display);font-size:17px;color:var(--gold);
+  text-shadow:0 2px 8px rgba(0,0,0,.85);white-space:nowrap;
+  animation:floatUp 1s ease-out forwards;
+}
+.float.bad{color:#ff9d84}
+.float.big{font-size:22px}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,-40%) scale(.8)}22%{opacity:1;transform:translate(-50%,-62%) scale(1.06)}100%{opacity:0;transform:translate(-50%,-150%) scale(1)}}
+
+#fever{
+  position:absolute;left:0;right:0;top:0;bottom:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .3s;
+  background:radial-gradient(120% 70% at 50% 62%,rgba(255,150,40,.26),transparent 62%);
+}
+#fever.on{opacity:1;animation:feverGlow 1.1s ease-in-out infinite}
+@keyframes feverGlow{0%,100%{opacity:.55}50%{opacity:1}}
+#feverBanner{
+  position:absolute;left:50%;top:31%;z-index:6;transform:translate(-50%,-50%) rotate(-3deg);
+  text-align:center;pointer-events:none;opacity:0;transition:opacity .2s;
+}
+#feverBanner.on{opacity:1;animation:feverPop .5s cubic-bezier(.2,1.6,.4,1)}
+#feverBanner b{
+  display:block;font-family:var(--display);font-size:35px;line-height:1;
+  color:#fff2c9;text-shadow:0 0 22px rgba(255,170,60,.95),0 4px 0 #a2551a,0 8px 20px rgba(0,0,0,.6);
+  letter-spacing:-.02em;
+}
+#feverBanner small{display:block;margin-top:3px;font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:#ffe0a6;text-transform:uppercase}
+@keyframes feverPop{0%{transform:translate(-50%,-50%) rotate(-3deg) scale(.6)}60%{transform:translate(-50%,-50%) rotate(-3deg) scale(1.06)}100%{transform:translate(-50%,-50%) rotate(-3deg) scale(1)}}
+
+/* ---------- overlays ---------- */
+.overlay{
+  position:absolute;inset:0;z-index:20;
+  display:flex;align-items:center;justify-content:center;
+  padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px);
+  background:rgba(7,10,13,.72);
+  backdrop-filter:blur(7px);
+  animation:fadeIn .22s ease;
+  overflow:auto;
+}
+.overlay.hidden{display:none}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.card{
+  width:100%;max-width:362px;
+  background:
+    radial-gradient(120% 70% at 50% 0%,rgba(255,214,150,.14),transparent 60%),
+    linear-gradient(180deg,#2a1c12 0%,#1c120c 62%,#160e09 100%);
+  border:1px solid rgba(246,200,107,.34);
+  border-radius:20px;
+  padding:18px 16px 15px;
+  box-shadow:0 26px 60px rgba(0,0,0,.66),inset 0 1px 0 rgba(255,255,255,.08);
+  text-align:center;
+  position:relative;
+}
+.card:before{
+  content:'';position:absolute;inset:5px;border:1px dashed rgba(246,200,107,.16);border-radius:15px;pointer-events:none;
+}
+.brand{font-family:var(--mono);font-size:9px;letter-spacing:.26em;text-transform:uppercase;color:rgba(246,200,107,.78)}
+.title{font-family:var(--display);font-size:38px;line-height:1.05;margin:6px 0 2px;color:#fff5df;letter-spacing:-.02em;text-shadow:0 3px 0 rgba(0,0,0,.28)}
+.sub{font-size:12.5px;color:rgba(247,231,200,.66);letter-spacing:.01em}
+.hero{width:132px;margin:6px auto 2px;filter:drop-shadow(0 12px 16px rgba(0,0,0,.5));animation:catIdle 3.4s ease-in-out infinite}
+.hero img{display:block;width:100%;height:auto}
+.stats{display:flex;gap:8px;margin:10px 0 12px}
+.stat{flex:1;background:rgba(255,255,255,.045);border:1px solid rgba(247,231,200,.14);border-radius:11px;padding:7px 6px}
+.stat span{display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(247,231,200,.5);margin-bottom:2px}
+.stat b{font-family:var(--mono);font-size:14px;color:var(--cream);word-break:break-all}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;border:0;border-radius:14px;
+  font-family:var(--display);font-size:19px;letter-spacing:-.01em;
+  padding:0 14px;min-height:58px;
+  cursor:pointer;transition:transform .08s,filter .15s;
+}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:linear-gradient(180deg,#ffd489,#eda23c);color:#3a2008;box-shadow:0 10px 22px rgba(224,138,60,.34),inset 0 1px 0 rgba(255,255,255,.7)}
+.btn.ghost{background:rgba(255,255,255,.06);color:var(--cream);border:1px solid rgba(247,231,200,.24);font-size:15px;min-height:48px;margin-top:9px}
+.btn.ghost:active{background:rgba(255,255,255,.1)}
+.tipLine{margin-top:11px;font-size:10.5px;line-height:1.5;color:rgba(247,231,200,.44)}
+
+/* how to */
+.howList{list-style:none;margin:12px 0 4px;padding:0;text-align:left;display:flex;flex-direction:column;gap:9px}
+.howList li{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.04);border:1px solid rgba(247,231,200,.12);border-radius:11px;padding:9px 11px}
+.howList .ic{font-family:var(--display);font-size:15px;color:var(--gold);flex:0 0 20px;text-align:center}
+.howList p{margin:0;font-size:12px;line-height:1.45;color:rgba(247,231,200,.82)}
+.howList b{color:#fff2d6;font-weight:600}
+
+/* cut card */
+#cut{background:rgba(6,9,12,.55)}
+.cutCard{
+  width:100%;max-width:330px;text-align:center;
+  background:linear-gradient(180deg,#fdf6e6,#f3e4c9);
+  color:#3a2415;border-radius:16px;padding:16px 16px 14px;
+  box-shadow:0 22px 50px rgba(0,0,0,.6);
+  transform:rotate(-1.4deg);
+  animation:cutIn .34s cubic-bezier(.2,1.5,.4,1);
+  position:relative;
+}
+.cutCard:after{content:'';position:absolute;left:10px;right:10px;top:6px;bottom:6px;border:1px solid rgba(58,36,21,.16);border-radius:11px;pointer-events:none}
+@keyframes cutIn{0%{transform:rotate(-1.4deg) scale(.82);opacity:0}100%{transform:rotate(-1.4deg) scale(1);opacity:1}}
+.cutCard .k{font-family:var(--mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:#a5814f}
+.cutCard .big{font-family:var(--display);font-size:31px;line-height:1.1;margin:5px 0 3px;color:#8e3038}
+.cutCard .say{font-size:13px;line-height:1.45;color:#5a4326}
+.cutCard img{width:86px;margin:8px auto 0;display:block}
+
+/* result */
+#result{align-items:flex-start}
+#resultInner{width:100%;max-width:362px;margin:auto 0;display:flex;flex-direction:column;gap:9px}
+#receipt{
+  background:
+    linear-gradient(180deg,#fffdf7 0%,#fdf6e8 52%,#f8eed8 100%);
+  color:#3a2a1e;
+  border-radius:4px;
+  padding:15px 15px 10px;
+  box-shadow:0 22px 44px rgba(0,0,0,.6);
+  position:relative;
+  font-family:var(--mono);
+  animation:print .5s cubic-bezier(.2,1.2,.4,1);
+}
+@keyframes print{0%{transform:translateY(-16px);opacity:0}100%{transform:translateY(0);opacity:1}}
+#receipt:before,#receipt:after{
+  content:'';position:absolute;left:0;right:0;height:9px;
+  background:radial-gradient(circle at 5px 0,transparent 5px,#fffdf7 5px) repeat-x;
+  background-size:10px 9px;
+}
+#receipt:before{top:-9px;transform:rotate(180deg)}
+#receipt:after{bottom:-9px}
+.rcBrand{font-size:8px;letter-spacing:.24em;text-align:center;color:#9c7a56;text-transform:uppercase}
+.rcTitle{font-family:var(--display);font-size:26px;text-align:center;color:#3a2415;margin:3px 0 1px;letter-spacing:-.01em}
+.rcSub{font-size:9px;text-align:center;color:#9c7a56;letter-spacing:.06em}
+.rcDate{font-size:9px;text-align:center;color:#9c7a56;margin-top:1px}
+.rcHr{border:0;border-top:1px dashed #d8c5a6;margin:9px 0}
+.rcRow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11px;color:#6b5442;padding:2.5px 0}
+.rcRow b{color:#3a2a1e;font-weight:700;font-size:12px;white-space:nowrap}
+.rcTotal{display:flex;justify-content:space-between;align-items:center;margin-top:5px}
+.rcTotal span{font-family:var(--display);font-size:16px;color:#3a2415}
+.rcTotal b{font-family:var(--mono);font-size:25px;color:#3d6a4c;letter-spacing:-.02em}
+#rcBest{font-size:9.5px;text-align:center;color:#6b5442;margin-top:4px;letter-spacing:.02em}
+#rcBest.new{color:#b8493f;font-weight:700;animation:newBest 1.1s ease-in-out infinite}
+@keyframes newBest{0%,100%{opacity:1}50%{opacity:.55}}
+.cheerBox{
+  margin-top:10px;padding:11px 12px 12px;border-radius:9px;
+  background:linear-gradient(180deg,#f6e7c9,#efdcb8);
+  border:1px solid rgba(58,36,21,.12);
+  text-align:center;
+  transform:rotate(-.8deg);
+}
+.cheerK{display:block;font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:#9c7a56;margin-bottom:4px}
+#rcCheer{font-family:var(--display);font-size:16px;line-height:1.42;color:#4a2f18;letter-spacing:-.01em}
+.rcBar{margin-top:10px;height:34px;display:flex;align-items:flex-end;gap:1.5px;justify-content:center;opacity:.85}
+.rcBar i{display:block;background:#3a2a1e;width:2px}
+.rcFoot{margin-top:7px;font-size:7.5px;letter-spacing:.2em;text-align:center;color:#9c7a56;text-transform:uppercase}
+#resultBtns{display:flex;gap:8px}
+#resultBtns .btn{min-height:68px;font-size:17px;flex-direction:column;gap:1px;border-radius:15px;padding:6px 8px}
+#resultBtns .btn small{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;opacity:.66;font-weight:400}
+#retryBtn{flex:1;background:linear-gradient(180deg,#fff6e2,#f0dcb4);color:#3a2008;box-shadow:0 10px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.8)}
+#shareBtn{
+  flex:1.12;position:relative;
+  background:linear-gradient(180deg,#ffd489,#eda23c);color:#3a2008;
+  box-shadow:0 12px 26px rgba(224,138,60,.45),inset 0 1px 0 rgba(255,255,255,.75);
+}
+#shareBtn .newBadge{
+  position:absolute;top:5px;right:6px;
+  background:linear-gradient(180deg,#ff7d63,#d6412b);color:#fff;
+  font-family:var(--mono);font-size:8px;letter-spacing:.1em;
+  padding:3px 7px;border-radius:99px;box-shadow:0 4px 10px rgba(0,0,0,.45);
+  animation:newBest 1.1s ease-in-out infinite;
+}
+#shareBtn.hot{animation:hotBtn 1.6s ease-in-out infinite}
+@keyframes hotBtn{0%,100%{box-shadow:0 12px 26px rgba(224,138,60,.45),inset 0 1px 0 rgba(255,255,255,.75)}50%{box-shadow:0 12px 30px rgba(255,180,80,.85),inset 0 1px 0 rgba(255,255,255,.85)}}
+#resToast{
+  align-self:center;font-size:11px;color:var(--cream);background:rgba(10,7,5,.86);
+  border:1px solid rgba(247,231,200,.2);border-radius:99px;padding:6px 14px;
+  opacity:0;transition:opacity .2s;pointer-events:none;
+}
+#resToast.show{opacity:1}
+.flash{position:absolute;inset:0;background:#fff;z-index:30;animation:flashOut .45s ease-out forwards;pointer-events:none}
+@keyframes flashOut{0%{opacity:.75}100%{opacity:0}}
+#rcDownload{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+@media (max-height:700px){
+  #catWrap{width:112px;bottom:calc(96px + env(safe-area-inset-bottom))}
+  .title{font-size:33px}
+  .rcTitle{font-size:23px}
+  #panArea{padding-top:0}
+}
+@media (min-width:520px){
+  #stage{border-left:1px solid rgba(255,255,255,.06);border-right:1px solid rgba(255,255,255,.06)}
+}
+@media (prefers-reduced-motion:reduce){
+  #snow i{animation:none;opacity:.3}
+  #catWrap{animation:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="fish" viewBox="0 0 64 32">
+    <path d="M4 16C4 8.6 13.4 5.2 23.6 6.1c9.8.9 17.6 4.1 22.4 9.9-4.8 5.8-12.6 9-22.4 9.9C13.4 26.8 4 23.4 4 16Z"/>
+    <path d="M46 16 58.4 6.6 56 16l2.4 9.4L46 16Z"/>
+    <circle cx="12.6" cy="14" r="1.5" fill="rgba(0,0,0,.45)"/>
+  </symbol>
+</defs></svg>
+
+<div id="stage">
+  <div id="bg"></div>
+  <div id="snow"></div>
+  <div id="scrim"></div>
+  <div id="fever"></div>
+
+  <div id="hud">
+    <div class="hudCard" id="moneyCard">
+      <span class="hudK" id="lblSales"></span>
+      <span class="hudV" id="money">—</span>
+    </div>
+    <div class="hudCard" id="timeCard">
+      <span class="hudK" id="lblTime"></span>
+      <span class="hudV"><b id="time">60</b><small id="timeUnit"></small></span>
+      <div class="timeBar"><i id="timeFill"></i></div>
+    </div>
+    <div class="hudCard" id="comboCard">
+      <span class="hudK" id="lblCombo"></span>
+      <span class="hudV" id="combo">×0</span>
+    </div>
+  </div>
+
+  <div id="orderArea">
+    <div id="bubble">
+      <span id="custName"></span>
+      <em id="orderText"></em>
+    </div>
+    <div id="patience"><i id="patienceFill"></i></div>
+  </div>
+
+  <div id="panArea">
+    <div id="panWrap">
+      <canvas id="pan" aria-label="pan"></canvas>
+      <div id="moldBadges"></div>
+      <div id="panHint"></div>
+    </div>
+  </div>
+
+  <div id="catWrap"><img id="catImg" src="cat-base.png" alt=""></div>
+
+  <div id="footer">
+    <div id="tray">
+      <button class="traySlot" data-i="0" aria-label="tray"><svg><use href="#fish"/></svg></button>
+      <button class="traySlot" data-i="1" aria-label="tray"><svg><use href="#fish"/></svg></button>
+      <button class="traySlot" data-i="2" aria-label="tray"><svg><use href="#fish"/></svg></button>
+    </div>
+    <div id="fillBar">
+      <button class="fillBtn sel" data-f="0" id="fbtn0"><span class="dot"></span><span><b id="f0name"></b><small id="f0sub"></small></span></button>
+      <button class="fillBtn" data-f="1" id="fbtn1"><span class="dot"></span><span><b id="f1name"></b><small id="f1sub"></small></span></button>
+    </div>
+  </div>
+
+  <div id="toastWrap"><div id="toast"></div></div>
+  <div id="floats"></div>
+  <div id="feverBanner"><b id="feverText"></b><small id="feverSub"></small></div>
+
+  <!-- ================= start ================= -->
+  <div id="start" class="overlay">
+    <div class="card">
+      <div class="brand" id="brandStart"></div>
+      <h1 class="title" id="titleStart"></h1>
+      <p class="sub" id="subStart"></p>
+      <div class="hero"><img src="cat-base.png" alt=""></div>
+      <div class="stats">
+        <div class="stat"><span id="lblBest"></span><b id="bestV">—</b></div>
+        <div class="stat"><span id="lblBestCombo"></span><b id="bestComboV">—</b></div>
+        <div class="stat"><span id="lblNights"></span><b id="nightsV">—</b></div>
+      </div>
+      <button class="btn primary" id="startBtn"></button>
+      <button class="btn ghost" id="howBtn"></button>
+      <p class="tipLine" id="tipStart"></p>
+    </div>
+  </div>
+
+  <!-- ================= how to ================= -->
+  <div id="howto" class="overlay hidden">
+    <div class="card">
+      <div class="brand" id="brandHow"></div>
+      <h2 class="title" id="howTitle" style="font-size:27px"></h2>
+      <ul class="howList" id="howList"></ul>
+      <button class="btn primary" id="howClose" style="margin-top:12px"></button>
+    </div>
+  </div>
+
+  <!-- ================= cut card ================= -->
+  <div id="cut" class="overlay hidden">
+    <div class="cutCard">
+      <div class="k" id="cutK"></div>
+      <div class="big" id="cutBig"></div>
+      <div class="say" id="cutSay"></div>
+      <img src="cat-happy.png" alt="">
+    </div>
+  </div>
+
+  <!-- ================= result ================= -->
+  <div id="result" class="overlay hidden">
+    <div id="resultInner">
+      <div id="receipt">
+        <div class="rcBrand" id="rcBrand"></div>
+        <div class="rcTitle" id="rcTitle"></div>
+        <div class="rcSub" id="rcSub"></div>
+        <div class="rcDate" id="rcDate"></div>
+        <hr class="rcHr">
+        <div class="rcRow"><span id="kSold"></span><b id="rcSold">0</b></div>
+        <div class="rcRow"><span id="kPerfect"></span><b id="rcPerfect">0</b></div>
+        <div class="rcRow"><span id="kCombo"></span><b id="rcCombo">×0</b></div>
+        <hr class="rcHr">
+        <div class="rcRow"><span id="kSales"></span><b id="rcSales">0</b></div>
+        <div class="rcRow"><span id="kTips"></span><b id="rcTips">0</b></div>
+        <div class="rcTotal"><span id="kTotal"></span><b id="rcTotal">0</b></div>
+        <div id="rcBest"></div>
+        <div class="cheerBox">
+          <span class="cheerK" id="rcCheerK"></span>
+          <div id="rcCheer"></div>
+        </div>
+        <div class="rcBar" id="rcBar"></div>
+        <div class="rcFoot" id="rcFoot"></div>
+      </div>
+      <div id="resultBtns">
+        <button class="btn" id="retryBtn"><span id="retryTxt"></span><small id="retrySub"></small></button>
+        <button class="btn" id="shareBtn"><span class="newBadge" id="shareNew" hidden>NEW!</span><span id="shareTxt"></span><small id="shareSub"></small></button>
+      </div>
+      <div id="resToast"></div>
+      <a id="rcDownload" download="receipt.png"></a>
+    </div>
+  </div>
+</div>
+
+<script>
+var LANG = 'en';
+var S = {
+ "lang": "en",
+ "minor": true,
+ "unit": "",
+ "display": "Jua",
+ "brand": "DaruLab · TAIYAKI CAT",
+ "title": "Taiyaki Cat",
+ "sub": "A 60-second night stall on a snowy Tokyo street",
+ "tipStart": "Read the order, cook it right, and flip when the rim starts to glow.",
+ "start": "Open the stall",
+ "howto": "How to play",
+ "howTitle": "How to cook",
+ "howClose": "Got it",
+ "how": [
+  {
+   "ic": "1",
+   "html": "Tap an empty mould to pour <b>batter and filling</b>. Choose <b>Anko</b> or <b>Custard</b> below."
+  },
+  {
+   "ic": "2",
+   "html": "Tap while the rim glows for a <b>perfect flip</b>. Wait too long and it burns."
+  },
+  {
+   "ic": "3",
+   "html": "Tap once more to <b>lift it out</b> — a matching order earns the tip."
+  }
+ ],
+ "lblSales": "SALES",
+ "lblTime": "TIME",
+ "lblCombo": "COMBO",
+ "timeUnit": "s",
+ "lblBest": "BEST NIGHT",
+ "lblBestCombo": "BEST COMBO",
+ "lblNights": "NIGHTS",
+ "fills": [
+  {
+   "name": "Anko",
+   "sub": "Sweet red bean"
+  },
+  {
+   "name": "Custard",
+   "sub": "Vanilla custard"
+  }
+ ],
+ "custNames": [
+  "OFF-DUTY WORKER",
+  "STUDYING STUDENT",
+  "TAXI DRIVER",
+  "NIGHT SHIFT NURSE",
+  "LAST TRAIN HOPEFUL",
+  "SNOWY DOG WALKER",
+  "CONVENIENCE CLERK",
+  "CITY CYCLIST"
+ ],
+ "orderTpl": "{f} taiyaki <b>×{n}</b>, please!",
+ "cue": {
+  "flip": "FLIP!",
+  "lift": "LIFT!",
+  "wait": "cooking",
+  "trash": "TOSS",
+  "poured": "batter"
+ },
+ "toast": {
+  "raw": "Too soft — a moment longer!",
+  "rawShort": "too soft",
+  "meh": "A little dark",
+  "mehShort": "a bit dark",
+  "burn": "Burnt ones cannot be sold",
+  "burnShort": "burnt",
+  "tray": "Kept warm on the tray",
+  "trayMiss": "They are waiting for {f}",
+  "passer": "A passer-by bought it {m}",
+  "left": "The customer gave up and left…",
+  "tip": "Tip {m}!",
+  "oneMore": "{n} more, please!",
+  "noCust": "No customer yet"
+ },
+ "fever": {
+  "big": "FEVER!",
+  "sub": "double price · wider window"
+ },
+ "cut": {
+  "k": "OPENING",
+  "big": "60 SECONDS!",
+  "say": "Anko and custard — keep the whole street warm."
+ },
+ "banner": {
+  "mid": {
+   "big": "THE CROWD IS HERE",
+   "say": "keep the combo alive"
+  },
+  "last": {
+   "big": "LAST 10 SECONDS",
+   "say": "clear the pan, finish strong"
+  }
+ },
+ "panHint": "Tap an empty mould to pour batter",
+ "base": 300,
+ "bonus": 100,
+ "tipMax": 200,
+ "cheerTopAt": 7000,
+ "cheerMidAt": 4500,
+ "cheerLow": [
+  "First nights are always a little wobbly. The batter will be back tomorrow.",
+  "Even the burnt ones make a story. Well played.",
+  "Warm hands beat a perfect flip on any night.",
+  "The street smelled like butter, and that counts for something.",
+  "One more night and those flips will feel easy.",
+  "Snow, steam and a brave first shift. Not bad at all."
+ ],
+ "cheerMid": [
+  "Your timing is starting to click — tomorrow will be crispier.",
+  "Every smile at the counter is tonight's real wage.",
+  "One more night, one more chance to nail it.",
+  "Golden on both sides. The street noticed.",
+  "That flip was smoother than the last train home.",
+  "Warm taiyaki, warm people. Good work."
+ ],
+ "cheerTop": [
+  "The best grill on the street tonight. Hands down.",
+  "People turned around for that smell — now they're in line.",
+  "At this rate you'll need a second pan tomorrow.",
+  "Golden, crisp, flawless. Go show it off.",
+  "You warmed the whole block with one little pan.",
+  "Certified taiyaki master. The snow agrees."
+ ],
+ "result": {
+  "brand": "DaruLab · TAIYAKI CAT",
+  "title": "NIGHT RECEIPT",
+  "sub": "TAIYAKI CAT · 60s NIGHT SHIFT",
+  "kSold": "TAIYAKI SOLD",
+  "kPerfect": "PERFECT FLIPS",
+  "kCombo": "BEST COMBO",
+  "kSales": "SALES",
+  "kTips": "TIPS",
+  "kTotal": "TONIGHT",
+  "newBest": "🎉 NEW BEST NIGHT!",
+  "best": "Best {m}",
+  "cheerK": "A LITTLE CHEER FOR YOU",
+  "retry": "One more night",
+  "retrySub": "another 60 seconds",
+  "share": "📸 Share receipt",
+  "shareSub": "save or send the image",
+  "shareReady": "Your receipt image is ready",
+  "shareFail": "Could not make the image",
+  "shareTitle": "Taiyaki Cat night receipt",
+  "shareText": "60 seconds at the Taiyaki Cat stall! {m} tonight · {n} taiyaki sold 🐟",
+  "foot": "DaruLab · TAIYAKI CAT",
+  "file": "taiyaki-cat-receipt.png"
+ },
+ "metaDesc": "A free 60-second taiyaki stall game. Pick anko or custard, flip at the golden moment and serve the snowy street."
+};
+</script>
+<script>
+/* ============================================================
+   DaruLab arcade — canvas pan + timing flips.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var dpr = function () { return Math.min(3, window.devicePixelRatio || 1); };
+
+  /* ---------------- config ---------------- */
+  var RUN_MS = 60000;
+  var TRAY_MAX = 3;
+  var FEVER_AT = 5;
+  var FEVER_MS = 8000;
+  var CUST_GAP = 850;
+  var ZONES = {
+    A: { perfect: [1550, 2350], burn: 3100 },
+    B: { perfect: [1100, 1700], burn: 2400 }
+  };
+  var BASE = S.base;          /* ₩1000  /  $3.00 in cents */
+  var BONUS = S.bonus;        /* ₩300   /  $1.00 */
+  var TIP_MAX = S.tipMax;     /* ₩600   /  $2.00 */
+  var MONEY_EVERY = S.minor ? 1 : 1;
+
+  var K_BEST = 'bungeocat.best';
+  var K_COMBO = 'bungeocat.bestCombo';
+  var K_NIGHTS = 'bungeocat.nights';
+
+  /* ---------------- storage ---------------- */
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  };
+  function num(v) { var n = parseInt(v, 10); return isFinite(n) ? n : 0; }
+
+  var best = num(store.get(K_BEST));
+  var bestComboRec = num(store.get(K_COMBO));
+  var nights = num(store.get(K_NIGHTS));
+
+  /* ---------------- money text ---------------- */
+  function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+  function moneyTxt(v) {
+    return S.minor ? '$' + (Math.round(v) / 100).toFixed(2) : '₩' + fmt(v);
+  }
+
+  /* ---------------- state ---------------- */
+  var state = 'ready';       /* ready | cut | play | over */
+  var molds = [];
+  var tray = [];
+  var cust = null;
+  var custWait = 0;
+  var timeLeft = RUN_MS;
+  var money = 0, sales = 0, tips = 0, sold = 0, perfects = 0, burnts = 0;
+  var combo = 0, bestComboRun = 0;
+  var feverT = 0, feverOn = false;
+  var fillSel = 0;
+  var milestone = 0;
+  var lastRun = null;
+  var catMode = 'base';
+  var happyUntil = 0;
+  var runClock = 0;
+
+  function resetRun() {
+    molds = [];
+    for (var i = 0; i < 6; i++) molds.push({ st: 0, t: 0, fill: 0, q: 1, seed: 13 + i * 37 });
+    tray = [];
+    cust = null; custWait = CUST_GAP + 400;
+    timeLeft = RUN_MS; money = 0; sales = 0; tips = 0; sold = 0; perfects = 0; burnts = 0;
+    combo = 0; bestComboRun = 0; feverT = 0; feverOn = false;
+    milestone = 0; runClock = 0; lastRun = null; fillSel = 0;
+    setCat('base');
+    renderAll();
+  }
+
+  /* ---------------- audio ---------------- */
+  var actx = null;
+  function ac() {
+    try {
+      if (!actx) {
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        actx = new C();
+      }
+      if (actx.state === 'suspended' && actx.resume) actx.resume();
+      return actx;
+    } catch (e) { return null; }
+  }
+  function tone(freq, dur, type, vol, delay, toFreq) {
+    var a = ac(); if (!a) return;
+    try {
+      var t0 = a.currentTime + (delay || 0);
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+      if (toFreq) o.frequency.exponentialRampToValueAtTime(Math.max(40, toFreq), t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(a.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    } catch (e) {}
+  }
+  function noise(dur, vol, delay, hp) {
+    var a = ac(); if (!a) return;
+    try {
+      var t0 = a.currentTime + (delay || 0);
+      var len = Math.max(1, Math.floor(a.sampleRate * dur));
+      var buf = a.createBuffer(1, len, a.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = a.createBufferSource(); src.buffer = buf;
+      var f = a.createBiquadFilter(); f.type = hp ? 'highpass' : 'lowpass';
+      f.frequency.value = hp ? 1800 : 700;
+      var g = a.createGain(); g.gain.value = vol || 0.05;
+      src.connect(f); f.connect(g); g.connect(a.destination);
+      src.start(t0);
+    } catch (e) {}
+  }
+  var sfx = {
+    pour: function () { noise(0.22, 0.05); tone(220, 0.12, 'sine', 0.05, 0, 150); },
+    flip: function () { tone(430, 0.06, 'square', 0.05); tone(300, 0.09, 'sine', 0.06, 0.03); },
+    perfect: function () { tone(784, 0.09, 'triangle', 0.09); tone(1046, 0.1, 'triangle', 0.08, 0.06); tone(1318, 0.14, 'triangle', 0.07, 0.12); },
+    meh: function () { tone(300, 0.1, 'triangle', 0.06); tone(240, 0.12, 'sine', 0.05, 0.06); },
+    burn: function () { noise(0.3, 0.07); tone(150, 0.2, 'sawtooth', 0.06, 0, 90); },
+    lift: function () { tone(640, 0.07, 'sine', 0.07); tone(880, 0.08, 'sine', 0.05, 0.05); },
+    serve: function () { tone(720, 0.08, 'triangle', 0.08); tone(980, 0.1, 'triangle', 0.07, 0.06); },
+    coin: function () { tone(1046, 0.07, 'square', 0.05); tone(1318, 0.08, 'square', 0.045, 0.06); tone(1568, 0.12, 'square', 0.04, 0.12); },
+    leave: function () { tone(320, 0.16, 'sine', 0.06); tone(220, 0.22, 'sine', 0.05, 0.12); },
+    fever: function () { tone(523, 0.1, 'square', 0.06); tone(659, 0.1, 'square', 0.06, 0.09); tone(784, 0.1, 'square', 0.06, 0.18); tone(1046, 0.22, 'square', 0.06, 0.27); },
+    over: function () { tone(392, 0.2, 'sine', 0.09); tone(311, 0.22, 'sine', 0.09, 0.16); tone(247, 0.42, 'sine', 0.08, 0.34); },
+    shutter: function () { tone(1700, 0.03, 'square', 0.05); tone(900, 0.05, 'square', 0.06, 0.035); tone(1800, 0.04, 'square', 0.035, 0.09); },
+    print: function () { tone(150, 0.06, 'square', 0.05); tone(160, 0.06, 'square', 0.04, 0.09); },
+    tap: function () { tone(880, 0.04, 'sine', 0.035); }
+  };
+
+  /* ---------------- i18n ---------- */
+  function t(key) {
+    var v = S[key];
+    return v === undefined ? key : v;
+  }
+  function fill(k) { return S.fills[k]; }
+
+  function applyLang() {
+    document.documentElement.lang = S.lang;
+    $('lblSales').textContent = S.lblSales;
+    $('lblTime').textContent = S.lblTime;
+    $('lblCombo').textContent = S.lblCombo;
+    $('timeUnit').textContent = S.timeUnit;
+    $('f0name').textContent = S.fills[0].name;
+    $('f0sub').textContent = S.fills[0].sub;
+    $('f1name').textContent = S.fills[1].name;
+    $('f1sub').textContent = S.fills[1].sub;
+    $('panHint').textContent = S.panHint;
+    $('custName').textContent = '';
+    $('orderText').textContent = '';
+
+    $('brandStart').textContent = S.brand;
+    $('titleStart').textContent = S.title;
+    $('subStart').textContent = S.sub;
+    $('lblBest').textContent = S.lblBest;
+    $('lblBestCombo').textContent = S.lblBestCombo;
+    $('lblNights').textContent = S.lblNights;
+    $('startBtn').textContent = S.start;
+    $('howBtn').textContent = S.howto;
+    $('tipStart').textContent = S.tipStart;
+
+    $('brandHow').textContent = S.brand;
+    $('howTitle').textContent = S.howTitle;
+    $('howClose').textContent = S.howClose;
+    var ul = $('howList');
+    ul.innerHTML = '';
+    for (var i = 0; i < S.how.length; i++) {
+      var li = document.createElement('li');
+      var ic = document.createElement('span'); ic.className = 'ic'; ic.textContent = S.how[i].ic;
+      var p = document.createElement('p'); p.innerHTML = S.how[i].html;
+      li.appendChild(ic); li.appendChild(p); ul.appendChild(li);
+    }
+
+    $('cutK').textContent = S.cut.k;
+    $('cutBig').textContent = S.cut.big;
+    $('cutSay').textContent = S.cut.say;
+    $('feverText').textContent = S.fever.big;
+    $('feverSub').textContent = S.fever.sub;
+
+    $('rcBrand').textContent = S.result.brand;
+    $('rcTitle').textContent = S.result.title;
+    $('rcSub').textContent = S.result.sub;
+    $('rcDate').textContent = '';
+    $('kSold').textContent = S.result.kSold;
+    $('kPerfect').textContent = S.result.kPerfect;
+    $('kCombo').textContent = S.result.kCombo;
+    $('kSales').textContent = S.result.kSales;
+    $('kTips').textContent = S.result.kTips;
+    $('kTotal').textContent = S.result.kTotal;
+    $('rcCheerK').textContent = S.result.cheerK;
+    $('rcFoot').textContent = S.result.foot;
+    $('retryTxt').textContent = S.result.retry;
+    $('retrySub').textContent = S.result.retrySub;
+    $('shareTxt').textContent = S.result.share;
+    $('shareSub').textContent = S.result.shareSub;
+    $('rcDownload').setAttribute('download', S.result.file);
+    renderAll();
+  }
+
+  /* ---------------- dom refs ---------------- */
+  var cv = $('pan'), ctx = cv.getContext ? cv.getContext('2d') : null;
+  var W = 360, H = 236;
+  var cx = [68, 180, 292], cy = [70, 166];
+  var FL = 104, FT = 42;
+
+  function fitCanvas() {
+    if (!cv || !ctx) return;
+    var wrap = cv.parentNode.getBoundingClientRect();
+    var cssW = Math.max(200, wrap.width || 340);
+    var cssH = cssW * H / W;
+    var d = dpr();
+    cv.width = Math.round(cssW * d);
+    cv.height = Math.round(cssH * d);
+    cv.style.height = cssH + 'px';
+    ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  }
+
+  /* ---------------- drawing helpers ---------------- */
+  function rr(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+  function fishPath(g, x, y, L, T, s) {
+    s = s || 1;
+    var h = T * s / 2, l = L * s;
+    g.beginPath();
+    g.moveTo(x + l * 0.50, y);
+    g.bezierCurveTo(x + l * 0.48, y - h * 0.40, x + l * 0.36, y - h * 0.86, x + l * 0.14, y - h * 0.86);
+    g.bezierCurveTo(x - l * 0.06, y - h * 0.86, x - l * 0.28, y - h * 0.52, x - l * 0.40, y - h * 0.16);
+    g.lineTo(x - l * 0.50, y - h * 0.52);
+    g.quadraticCurveTo(x - l * 0.455, y, x - l * 0.50, y + h * 0.52);
+    g.lineTo(x - l * 0.40, y + h * 0.16);
+    g.bezierCurveTo(x - l * 0.28, y + h * 0.52, x - l * 0.06, y + h * 0.86, x + l * 0.14, y + h * 0.86);
+    g.bezierCurveTo(x + l * 0.36, y + h * 0.86, x + l * 0.48, y + h * 0.40, x + l * 0.50, y);
+    g.closePath();
+  }
+  function fishBody(g, x, y, L, T, s) { fishPath(g, x, y, L, T, s); }
+  function fishTail() {}
+  function fillFish(g, x, y, L, T, color) {
+    g.fillStyle = color;
+    fishPath(g, x, y, L, T); g.fill();
+  }
+  function edgeFish(g, x, y, L, T, alpha) {
+    fishPath(g, x, y, L, T);
+    g.strokeStyle = 'rgba(76,38,6,' + (alpha || 0.22) + ')';
+    g.lineWidth = 1.3; g.stroke();
+  }
+  function clipFish(g, x, y, L, T) {
+    g.beginPath();
+    g.rect(0, 0, W, H);
+    g.clip();
+  }
+  var RAMP = [
+    [0.00, [249, 233, 193]],
+    [0.30, [242, 216, 160]],
+    [0.55, [226, 178, 108]],
+    [0.78, [188, 130, 62]],
+    [1.00, [140, 88, 38]]
+  ];
+  function cookColor(p) {
+    p = Math.max(0, Math.min(1, p));
+    for (var i = 1; i < RAMP.length; i++) {
+      if (p <= RAMP[i][0]) {
+        var a = RAMP[i - 1], b = RAMP[i];
+        var k = (p - a[0]) / (b[0] - a[0] || 1);
+        return 'rgb(' + Math.round(a[1][0] + (b[1][0] - a[1][0]) * k) + ',' +
+          Math.round(a[1][1] + (b[1][1] - a[1][1]) * k) + ',' +
+          Math.round(a[1][2] + (b[1][2] - a[1][2]) * k) + ')';
+      }
+    }
+    return 'rgb(140,88,38)';
+  }
+  function zoneOf(side) { return side === 'A' ? ZONES.A : ZONES.B; }
+  function widened(z) {
+    if (!feverOn) return z;
+    return {
+      perfect: [z.perfect[0] * 0.72, z.perfect[1] * 1.3],
+      burn: z.burn * 1.32
+    };
+  }
+
+  /* ---------------- pan render ---------------- */
+  function drawPan(g) {
+    /* drop shadow on the counter */
+    g.save();
+    g.globalAlpha = .5;
+    g.filter = 'blur(6px)';
+    rr(g, 12, 18, W - 24, H - 22, 26);
+    g.fillStyle = '#000'; g.fill();
+    g.restore();
+
+    /* body */
+    rr(g, 4, 8, W - 8, H - 18, 26);
+    var grd = g.createLinearGradient(0, 8, 0, H - 10);
+    grd.addColorStop(0, '#55402f');
+    grd.addColorStop(0.18, '#3a2a1f');
+    grd.addColorStop(0.6, '#271b14');
+    grd.addColorStop(1, '#191110');
+    g.fillStyle = grd; g.fill();
+
+    /* inner bevel */
+    g.save();
+    rr(g, 4, 8, W - 8, H - 18, 26); g.clip();
+    var bev = g.createLinearGradient(0, 8, 0, 46);
+    bev.addColorStop(0, 'rgba(255,214,160,.22)');
+    bev.addColorStop(1, 'rgba(255,214,160,0)');
+    g.fillStyle = bev; g.fillRect(0, 8, W, 46);
+    var bev2 = g.createLinearGradient(0, H - 60, 0, H - 10);
+    bev2.addColorStop(0, 'rgba(0,0,0,0)');
+    bev2.addColorStop(1, 'rgba(0,0,0,.45)');
+    g.fillStyle = bev2; g.fillRect(0, H - 60, W, 50);
+    /* seasoning streaks */
+    g.globalAlpha = .05;
+    g.strokeStyle = '#ffd9a8'; g.lineWidth = 1;
+    for (var y = 22; y < H - 16; y += 9) {
+      g.beginPath(); g.moveTo(10, y); g.lineTo(W - 10, y + 1.5); g.stroke();
+    }
+    g.restore();
+
+    /* rim */
+    rr(g, 4, 8, W - 8, H - 18, 26);
+    g.strokeStyle = feverOn ? 'rgba(255,190,110,.6)' : 'rgba(255,203,140,.26)';
+    g.lineWidth = 2.4; g.stroke();
+    rr(g, 9, 13, W - 18, H - 28, 22);
+    g.strokeStyle = 'rgba(255,226,182,.09)'; g.lineWidth = 1; g.stroke();
+
+    /* warm reflection of the lanterns */
+    var sh = g.createRadialGradient(W * 0.18, 22, 8, W * 0.3, 60, W * 0.7);
+    sh.addColorStop(0, 'rgba(255,196,120,.14)');
+    sh.addColorStop(1, 'rgba(255,196,120,0)');
+    g.fillStyle = sh; g.fillRect(0, 0, W, H);
+
+    for (var i = 0; i < 6; i++) drawCavity(g, i);
+    for (var j = 0; j < 6; j++) drawMold(g, j);
+  }
+
+  function drawCavity(g, i) {
+    var x = cx[i % 3], y = cy[Math.floor(i / 3)];
+    g.save();
+    fillFish(g, x, y, FL + 4, FT + 4, '#1b1310');
+    fishPath(g, x, y, FL + 4, FT + 4);
+    g.strokeStyle = 'rgba(255,206,150,.10)'; g.lineWidth = 1.2; g.stroke();
+    g.restore();
+  }
+
+  function drawMold(g, i) {
+    var m = molds[i], x = cx[i % 3], y = cy[Math.floor(i / 3)];
+    var z = zoneOf(m.st === 2 ? 'B' : 'A');
+    var wz = widened(z);
+
+    if (m.st === 0) {
+      g.save();
+      fishBody(g, x, y, FL - 10, FT - 10);
+      g.strokeStyle = 'rgba(255,206,140,.22)';
+      g.lineWidth = 1.3; g.setLineDash([3, 6]); g.stroke();
+      g.restore();
+      g.save();
+      g.globalAlpha = .5;
+      g.beginPath(); g.ellipse(x + 8, y - 9, 17, 3.4, -0.1, 0, Math.PI * 2);
+      g.fillStyle = 'rgba(255,220,170,.10)'; g.fill();
+      g.restore();
+      return;
+    }
+
+    var burnt = m.st === 3;
+    var p = Math.min(1, m.t / (wz.burn || 1));
+    var base = burnt ? '#241a14' : cookColor(p * (m.st === 2 ? 1 : 0.9));
+
+    if (m.st === 1) {
+      /* open mould: batter + filling */
+      g.save();
+      g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 7; g.shadowOffsetY = 2;
+      fillFish(g, x, y, FL, FT, base);
+      edgeFish(g, x, y, FL, FT, 0.18);
+      g.restore();
+
+      g.save();
+      g.strokeStyle = 'rgba(112,64,20,' + (0.14 + p * 0.22) + ')';
+      g.lineWidth = 1.5;
+      fishBody(g, x, y, FL - 8, FT - 9); g.stroke();
+      g.restore();
+
+      /* sear speckles */
+      g.save();
+      fishBody(g, x, y, FL, FT); g.clip();
+      for (var s2 = 0; s2 < 10; s2++) {
+        var rx = x - FL * 0.34 + ((m.seed * (s2 + 3)) % 79) / 79 * FL * 0.74;
+        var ry = y - FT * 0.40 + ((m.seed * (s2 + 7)) % 61) / 61 * FT * 0.80;
+        g.globalAlpha = 0.05 + p * 0.2;
+        g.fillStyle = '#6b3d13';
+        g.beginPath(); g.arc(rx, ry, 1.4 + (s2 % 3) * 0.6, 0, Math.PI * 2); g.fill();
+      }
+      g.restore();
+
+      /* filling dollop */
+      var fr = 11.5 - p * 1.6;
+      g.save();
+      g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 6; g.shadowOffsetY = 2;
+      g.beginPath(); g.ellipse(x - 1, y + 0.5, fr + 2.5, fr * 0.94, 0, 0, Math.PI * 2);
+      g.fillStyle = m.fill === 0 ? '#7d2b34' : '#f2cf7a'; g.fill();
+      g.restore();
+      g.save();
+      g.globalAlpha = .6;
+      g.beginPath(); g.ellipse(x - 4, y - 3, fr * 0.42, fr * 0.26, -0.4, 0, Math.PI * 2);
+      g.fillStyle = m.fill === 0 ? '#c2666d' : '#fff2c8'; g.fill();
+      g.restore();
+    } else {
+      /* flipped: closed fish */
+      g.save();
+      g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 7; g.shadowOffsetY = 2;
+      fillFish(g, x, y, FL, FT, base);
+      edgeFish(g, x, y, FL, FT, burnt ? 0.4 : 0.24);
+      g.restore();
+
+      g.save();
+      fishBody(g, x, y, FL, FT); g.clip();
+
+      /* toasted bubbles */
+      for (var s3 = 0; s3 < 7; s3++) {
+        var bx2 = x - FL * 0.30 + ((m.seed * (s3 + 11)) % 71) / 71 * FL * 0.68;
+        var by2 = y - FT * 0.34 + ((m.seed * (s3 + 5)) % 53) / 53 * FT * 0.68;
+        g.globalAlpha = burnt ? 0.10 : 0.10 + p * 0.10;
+        g.fillStyle = '#5a320f';
+        g.beginPath(); g.arc(bx2, by2, 2 + (s3 % 3), 0, Math.PI * 2); g.fill();
+      }
+      /* fin notch + gill */
+      g.globalAlpha = burnt ? 0.2 : 0.3;
+      g.strokeStyle = '#4a2a0c'; g.lineWidth = 1.4;
+      g.beginPath();
+      g.arc(x + FL * 0.19, y, FT * 0.34, -1.15, 1.15);
+      g.stroke();
+      g.restore();
+
+      /* gloss */
+      g.save();
+      g.globalAlpha = burnt ? 0.10 : 0.26;
+      g.beginPath(); g.ellipse(x + 4, y - 9, 19, 4.2, -0.14, 0, Math.PI * 2);
+      g.fillStyle = '#fff3d6'; g.fill();
+      g.restore();
+
+      /* eye */
+      g.save();
+      g.fillStyle = burnt ? 'rgba(0,0,0,.6)' : 'rgba(78,40,8,.52)';
+      g.beginPath(); g.arc(x + FL * 0.31, y - FT * 0.10, 2.1, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+
+    if (burnt) {
+      g.save();
+      g.globalAlpha = 0.45;
+      g.fillStyle = '#0b0705';
+      g.beginPath(); g.ellipse(x + 5, y + 3, 15, 7, 0.2, 0, Math.PI * 2); g.fill();
+      g.restore();
+      drawSteam(g, x, y, 0.5, '#4a4038');
+    } else {
+      drawSteam(g, x, y, (m.st === 1 ? 0.10 + p * 0.12 : 0.14 + p * 0.14), '#efe0c6');
+    }
+
+    /* perfect-window cue ring */
+    if (m.st === 1 || m.st === 2) {
+      if (m.t >= wz.perfect[0] && m.t <= wz.perfect[1]) {
+        var pulse = 0.5 + 0.5 * Math.sin(runClock / 105);
+        g.save();
+        fishPath(g, x, y, FL + 6, FT + 6);
+        g.strokeStyle = 'rgba(255,206,116,' + (0.3 + pulse * 0.55) + ')';
+        g.lineWidth = 2.6; g.stroke();
+        g.restore();
+      }
+    }
+
+    /* gauge */
+    var gx = x - 31, gy = y + FT / 2 + 9, gw = 62, gh = 4.5;
+    g.save();
+    rr(g, gx, gy, gw, gh, gh / 2);
+    g.fillStyle = 'rgba(255,255,255,.13)'; g.fill();
+    var frac = Math.min(1, m.t / (wz.burn || 1));
+    var col = '#e6b263';
+    if (m.t >= wz.perfect[0] && m.t <= wz.perfect[1]) col = '#7fd6a0';
+    else if (m.t > wz.perfect[1]) col = '#dc6b45';
+    if (burnt) col = '#6b4a3a';
+    if (frac > 0.02) {
+      rr(g, gx, gy, Math.max(gh, gw * frac), gh, gh / 2);
+      g.fillStyle = col; g.fill();
+    }
+    var tickX = gx + gw * Math.min(1, wz.perfect[0] / (wz.burn || 1));
+    g.fillStyle = 'rgba(255,255,255,.5)';
+    g.fillRect(tickX, gy - 2, 1.5, gh + 4);
+    g.restore();
+  }
+
+  function drawSteam(g, x, y, a, color) {
+    g.save();
+    g.strokeStyle = color; g.lineCap = 'round';
+    for (var i = 0; i < 2; i++) {
+      var ph = (runClock / 700 + i * 1.7 + x * 0.01) % 1;
+      g.globalAlpha = a * (1 - ph) * 0.9;
+      g.lineWidth = 3 - ph * 1.4;
+      g.beginPath();
+      var bx = x - 12 + i * 24;
+      g.moveTo(bx, y - 12);
+      g.bezierCurveTo(bx - 7, y - 24 - ph * 12, bx + 8, y - 30 - ph * 16, bx + 2, y - 44 - ph * 18);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function drawFeverGlow(g) {
+    if (!feverOn) return;
+    var a = 0.10 + 0.06 * Math.sin(runClock / 220);
+    var rg = g.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.62);
+    rg.addColorStop(0, 'rgba(255,168,64,' + a + ')');
+    rg.addColorStop(1, 'rgba(255,168,64,0)');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, W, H);
+  }
+
+  function draw() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, W, H);
+    drawPan(ctx);
+    drawFeverGlow(ctx);
+  }
+
+  /* ---------------- badges over the pan ---------------- */
+  var badges = [];
+  function badge(i) {
+    if (!badges[i]) {
+      var d = document.createElement('div');
+      d.className = 'mbadge';
+      $('moldBadges').appendChild(d);
+      badges[i] = d;
+    }
+    return badges[i];
+  }
+  function updateBadges() {
+    for (var i = 0; i < 6; i++) {
+      var m = molds[i], el = badge(i);
+      var x = cx[i % 3], y = cy[Math.floor(i / 3)];
+      el.style.left = (x / W * 100) + '%';
+      el.style.top = ((y - FT / 2 - 13) / H * 100) + '%';
+      if (state !== 'play' || m.st === 0) { el.classList.remove('on'); continue; }
+      if (m.st === 3) { el.textContent = S.cue.trash; el.className = 'mbadge on'; continue; }
+      var wz = widened(zoneOf(m.st === 2 ? 'B' : 'A'));
+      if (m.t >= wz.perfect[0] && m.t <= wz.perfect[1]) {
+        el.textContent = m.st === 1 ? S.cue.flip : S.cue.lift;
+        el.className = 'mbadge on cue';
+      } else {
+        el.classList.remove('on');
+      }
+    }
+  }
+
+  /* ---------------- hud ---------------- */
+  function renderHud() {
+    $('money').textContent = moneyTxt(money);
+    $('combo').textContent = '×' + combo;
+    var sec = Math.ceil(timeLeft / 1000);
+    $('time').textContent = String(sec);
+    $('timeFill').style.width = Math.max(0, Math.min(1, timeLeft / RUN_MS)) * 100 + '%';
+    $('timeCard').classList.toggle('low', timeLeft <= 12000);
+  }
+  function renderTray() {
+    var slots = document.querySelectorAll('.traySlot');
+    for (var i = 0; i < slots.length; i++) {
+      var el = slots[i], it = tray[i];
+      el.className = 'traySlot';
+      if (it) {
+        el.className = 'traySlot filled ' + (it.f === 0 ? 'bean' : 'custard');
+        el.innerHTML = '<svg><use href="#fish"/></svg>';
+      } else {
+        el.innerHTML = '<svg><use href="#fish"/></svg>';
+      }
+    }
+  }
+  function renderAll() {
+    renderHud(); renderTray(); updateBadges();
+    $('bestV').textContent = best ? moneyTxt(best) : '—';
+    $('bestComboV').textContent = bestComboRec ? '×' + bestComboRec : '—';
+    $('nightsV').textContent = nights ? String(nights) : '—';
+  }
+
+  /* ---------------- fx ---------------- */
+  var toastTimer = null;
+  function toast(msg, kind) {
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.className = 'show' + (kind ? ' ' + kind : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.className = ''; }, 1150);
+  }
+  function moldPx(i) {
+    var rect = cv.getBoundingClientRect();
+    var scale = rect.width / W;
+    return { x: rect.left + cx[i % 3] * scale, y: rect.top + cy[Math.floor(i / 3)] * scale, s: scale };
+  }
+  function floater(text, i, kind) {
+    var stage = $('stage');
+    var sr = stage.getBoundingClientRect();
+    var p = moldPx(i);
+    var d = document.createElement('div');
+    d.className = 'float' + (kind ? ' ' + kind : '');
+    d.textContent = text;
+    d.style.left = (p.x - sr.left) + 'px';
+    d.style.top = (p.y - sr.top - 26) + 'px';
+    $('floats').appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 1000);
+  }
+  function sparks(i, n) {
+    var p = moldPx(i), stage = $('stage'), sr = stage.getBoundingClientRect();
+    for (var k = 0; k < n; k++) {
+      var d = document.createElement('div');
+      d.className = 'float';
+      d.textContent = k % 2 ? '✦' : '·';
+      d.style.left = (p.x - sr.left + (Math.random() * 40 - 20)) + 'px';
+      d.style.top = (p.y - sr.top + (Math.random() * 20 - 10)) + 'px';
+      d.style.color = '#ffe3a8';
+      d.style.fontSize = (11 + Math.random() * 9) + 'px';
+      $('floats').appendChild(d);
+      (function (node) { setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 850); })(d);
+    }
+  }
+  function setCat(mode) {
+    catMode = mode;
+    var img = $('catImg');
+    if (!img) return;
+    img.src = mode === 'happy' ? 'cat-happy.png' : (mode === 'rush' ? 'cat-rush.png' : 'cat-base.png');
+    var wrap = $('catWrap');
+    if (mode === 'happy') {
+      wrap.classList.remove('happy');
+      void wrap.offsetWidth;
+      wrap.classList.add('happy');
+    }
+  }
+  function happyPulse(ms) {
+    happyUntil = runClock + (ms || 900);
+    setCat('happy');
+  }
+
+  /* ---------------- customers ---------------- */
+  function newCustomer() {
+    var prog = 1 - timeLeft / RUN_MS;
+    var r = Math.random();
+    var need = r < 0.42 ? 1 : (r < 0.8 ? 2 : 3);
+    var f = Math.random() < 0.5 ? 0 : 1;
+    var patience = Math.round((6200 + need * 3400) * (1 - 0.2 * prog));
+    cust = {
+      fill: f, need: need, total: need, left: patience, max: patience,
+      name: pick(S.custNames)
+    };
+    var bubble = $('bubble');
+    $('custName').textContent = cust.name;
+    $('orderText').innerHTML = S.orderTpl
+      .replace('{f}', '<b class="' + (f === 0 ? 'bean' : 'custard') + '">' + fill(f).name + '</b>')
+      .replace('{n}', String(need));
+    bubble.classList.remove('gone');
+    bubble.classList.add('show');
+    $('patience').classList.add('show');
+    renderPatience();
+    sfx.tap();
+  }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function renderPatience() {
+    if (!cust) return;
+    var p = Math.max(0, cust.left / cust.max);
+    $('patienceFill').style.width = (p * 100) + '%';
+    var el = $('patience');
+    el.classList.toggle('warn', p <= 0.5 && p > 0.22);
+    el.classList.toggle('crit', p <= 0.22);
+  }
+  function clearCustomer(gone) {
+    cust = null;
+    var b = $('bubble');
+    b.classList.remove('show');
+    if (gone) b.classList.add('gone');
+    $('patience').classList.remove('show');
+    custWait = CUST_GAP;
+  }
+
+  /* ---------------- money / combo ---------------- */
+  function addMoney(v) {
+    v = Math.round(v);
+    money += v; sales += v;
+    return v;
+  }
+  function bumpCombo() {
+    combo++;
+    if (combo > bestComboRun) bestComboRun = combo;
+    $('comboCard').classList.remove('hot');
+    void $('comboCard').offsetWidth;
+    $('comboCard').classList.add('hot');
+    if (combo % FEVER_AT === 0) startFever();
+    renderHud();
+  }
+  function breakCombo() {
+    combo = 0;
+    renderHud();
+  }
+  function startFever() {
+    feverT = FEVER_MS; feverOn = true;
+    sfx.fever();
+    var fb = $('feverBanner');
+    fb.classList.remove('on');
+    void fb.offsetWidth;
+    fb.classList.add('on');
+    setTimeout(function () { fb.classList.remove('on'); }, 1700);
+    $('fever').classList.add('on');
+    setCat('rush');
+    happyUntil = runClock + 1600;
+  }
+  function endFever() {
+    feverOn = false; feverT = 0;
+    $('fever').classList.remove('on');
+    setCat('base');
+  }
+
+  /* ---------------- mould actions ---------------- */
+  function pour(i) {
+    var m = molds[i];
+    m.st = 1; m.t = 0; m.fill = fillSel; m.q = 1;
+    sfx.pour();
+  }
+  function flip(i) {
+    var m = molds[i], z = widened(ZONES.A), t = m.t;
+    if (t < z.perfect[0]) {
+      m.q = 0.55; breakCombo();
+      toast(S.toast.raw, 'bad'); sfx.meh();
+      floater(S.toast.rawShort, i, 'bad');
+    } else if (t <= z.perfect[1]) {
+      m.q = 1; perfects++; bumpCombo();
+      var bonus = BONUS * (feverOn ? 2 : 1);
+      addMoney(bonus);
+      sfx.perfect(); sparks(i, 4);
+      floater('+' + moneyTxt(bonus), i, 'big good');
+    } else {
+      m.q = 0.78;
+      sfx.meh();
+      floater(S.toast.mehShort, i, 'bad');
+    }
+    m.st = 2; m.t = 0;
+  }
+  function lift(i) {
+    var m = molds[i], z = widened(ZONES.B), t = m.t;
+    var q = m.q;
+    if (t < z.perfect[0]) { q = Math.min(q, 0.55); breakCombo(); toast(S.toast.raw, 'bad'); }
+    else if (t <= z.perfect[1]) { q = Math.min(q, 1); }
+    else { q = Math.min(q, 0.8); }
+    var value = Math.round(BASE * q) * (feverOn ? 2 : 1);
+    sfx.lift();
+    var f = m.fill;
+    m.st = 0; m.t = 0; m.q = 1;
+    deliver(f, value, i);
+  }
+  function trash(i) {
+    molds[i].st = 0; molds[i].t = 0; molds[i].q = 1;
+    burnts++;
+    breakCombo();
+    sfx.burn();
+    toast(S.toast.burn, 'bad');
+    floater(S.toast.burnShort, i, 'bad');
+  }
+  function deliver(f, value, i) {
+    if (cust && cust.fill === f) {
+      serveCustomer(f, value, i);
+      return;
+    }
+    if (tray.length < TRAY_MAX) {
+      sold++;
+      tray.push({ f: f, v: value });
+      renderTray();
+      toast(S.toast.tray);
+      sfx.tap();
+      return;
+    }
+    var half = Math.round(value * 0.5 * (feverOn ? 2 : 1));
+    sold++;
+    addMoney(half);
+    toast(S.toast.passer.replace('{m}', moneyTxt(half)));
+    floater('+' + moneyTxt(half), i, '');
+    renderHud();
+  }
+  function serveCustomer(f, value, i) {
+    addMoney(value);
+    floater('+' + moneyTxt(value), i, 'big good');
+    cust.need--;
+    sold++;
+    if (cust.need > 0) {
+      sfx.serve();
+      renderHud(); renderPatience();
+      toast(S.toast.oneMore.replace('{n}', String(cust.need)));
+      return;
+    }
+    /* order complete: patience tip */
+    var ratio = Math.max(0, Math.min(1, cust.left / cust.max));
+    var tip = Math.round(TIP_MAX * ratio) * (feverOn ? 2 : 1);
+    if (tip > 0) {
+      tips += tip; money += tip;
+      setTimeout(function () {
+        toast(S.toast.tip.replace('{m}', moneyTxt(tip)), 'good');
+        sfx.coin();
+      }, 220);
+    }
+    bumpCombo();
+    var cw = $('catWrap');
+    cw.classList.remove('bump'); void cw.offsetWidth; cw.classList.add('bump');
+    clearCustomer(true);
+    renderHud();
+  }
+
+  function onMoldTap(i) {
+    if (state !== 'play') return;
+    ac();
+    var m = molds[i];
+    if (m.st === 0) pour(i);
+    else if (m.st === 1) flip(i);
+    else if (m.st === 2) lift(i);
+    else if (m.st === 3) trash(i);
+    renderHud();
+  }
+
+  function onTrayTap(i) {
+    if (state !== 'play') return;
+    var it = tray[i];
+    var el = document.querySelectorAll('.traySlot')[i];
+    if (!it) { sfx.tap(); return; }
+    if (!cust) { toast(S.toast.noCust); return; }
+    if (cust.fill !== it.f) {
+      el.classList.add('miss');
+      setTimeout(function () { el.classList.remove('miss'); }, 320);
+      toast(S.toast.trayMiss.replace('{f}', fill(cust.fill).name), 'bad');
+      return;
+    }
+    tray.splice(i, 1);
+    renderTray();
+    serveCustomer(it.f, it.v, 0);
+    renderTray();
+  }
+
+  /* ---------------- loop ---------------- */
+  function tick(dt) {
+    if (state !== 'play') return;
+    runClock += dt;
+    timeLeft -= dt;
+
+    if (feverOn) {
+      feverT -= dt;
+      if (feverT <= 0) endFever();
+    }
+
+    for (var i = 0; i < 6; i++) {
+      var m = molds[i];
+      if (m.st === 1 || m.st === 2) {
+        var wz = widened(zoneOf(m.st === 1 ? 'A' : 'B'));
+        var before = m.t;
+        m.t += dt;
+        if (before <= wz.burn && m.t > wz.burn && m.st !== 3) {
+          m.st = 3; m.t = 0;
+          breakCombo();
+          sfx.burn();
+          toast(S.toast.burn, 'bad');
+        }
+      }
+    }
+
+    if (cust) {
+      cust.left -= dt;
+      renderPatience();
+      if (cust.left <= 0) {
+        clearCustomer(true);
+        breakCombo();
+        sfx.leave();
+        toast(S.toast.left, 'bad');
+      }
+    } else {
+      custWait -= dt;
+      if (custWait <= 0 && timeLeft > 1200) newCustomer();
+    }
+
+    /* milestones */
+    if (milestone === 0 && timeLeft <= 32000) {
+      milestone = 1; banner(S.banner.mid.big, S.banner.mid.say);
+    } else if (milestone === 1 && timeLeft <= 12000) {
+      milestone = 2; banner(S.banner.last.big, S.banner.last.say);
+    }
+
+    if (happyUntil && runClock > happyUntil) { happyUntil = 0; if (!feverOn) setCat('base'); }
+    if (!feverOn && timeLeft < 15000 && catMode !== 'rush') setCat('rush');
+
+    renderHud();
+    updateBadges();
+    if (timeLeft <= 0) gameOver();
+  }
+
+  var bannerTimer = null;
+  function banner(big, say) {
+    var fb = $('feverBanner');
+    $('feverText').textContent = big;
+    $('feverSub').textContent = say;
+    fb.className = 'on';
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () {
+      fb.classList.remove('on');
+      $('feverText').textContent = S.fever.big;
+      $('feverSub').textContent = S.fever.sub;
+    }, 1900);
+    sfx.tap();
+  }
+
+  /* ---------------- flow ---------------- */
+  function startGame() {
+    $('start').classList.add('hidden');
+    $('result').classList.add('hidden');
+    resetRun();
+    state = 'cut';
+    $('cut').classList.remove('hidden');
+    sfx.tap();
+    setTimeout(function () {
+      $('cut').classList.add('hidden');
+      state = 'play';
+      custWait = 1300;
+      setCat('base');
+    }, 1450);
+  }
+
+  function gameOver() {
+    state = 'over';
+    cust = null;
+    clearCustomer(false);
+    sfx.over();
+    setCat('happy');
+    var total = money;
+    var isNew = sales > best;
+    if (isNew) { best = sales; store.set(K_BEST, best); }
+    if (bestComboRun > bestComboRec) { bestComboRec = bestComboRun; store.set(K_COMBO, bestComboRec); }
+    nights++; store.set(K_NIGHTS, nights);
+
+    var pool = total >= S.cheerTopAt ? S.cheerTop : (total >= S.cheerMidAt ? S.cheerMid : S.cheerLow);
+    lastRun = {
+      total: total, sales: sales, tips: tips, sold: sold, perfects: perfects,
+      combo: bestComboRun, burnt: burnts, isNew: isNew, when: rcWhen(),
+      cheer: pick(pool)
+    };
+    fillReceipt();
+    renderAll();
+    setTimeout(function () {
+      sfx.print();
+      $('result').classList.remove('hidden');
+      var rc = $('receipt');
+      rc.style.animation = 'none'; void rc.offsetWidth; rc.style.animation = '';
+    }, 620);
+  }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function rcWhen() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function fillReceipt() {
+    if (!lastRun) return;
+    $('rcDate').textContent = lastRun.when;
+    $('rcSold').textContent = lastRun.sold + S.unit;
+    $('rcPerfect').textContent = lastRun.perfects + S.unit;
+    $('rcCombo').textContent = '×' + lastRun.combo;
+    $('rcSales').textContent = moneyTxt(lastRun.sales);
+    $('rcTips').textContent = moneyTxt(lastRun.tips);
+    $('rcTotal').textContent = moneyTxt(lastRun.total);
+    var b = $('rcBest');
+    if (lastRun.isNew) {
+      b.textContent = S.result.newBest;
+      b.className = 'new';
+    } else {
+      b.textContent = S.result.best.replace('{m}', moneyTxt(best));
+      b.className = '';
+    }
+    $('rcCheer').textContent = lastRun.cheer;
+    var bar = $('rcBar');
+    bar.innerHTML = '';
+    var rnd = seededRand(lastRun.total + lastRun.sold * 37 + 11);
+    for (var i = 0; i < 44; i++) {
+      var el = document.createElement('i');
+      var h = 6 + Math.floor(rnd() * 26);
+      el.style.height = h + 'px';
+      el.style.width = (1 + Math.floor(rnd() * 2)) + 'px';
+      bar.appendChild(el);
+    }
+    var shareBtn = $('shareBtn'), nb = $('shareNew');
+    if (lastRun.isNew) { shareBtn.classList.add('hot'); nb.hidden = false; }
+    else { shareBtn.classList.remove('hot'); nb.hidden = true; }
+  }
+  function seededRand(seed) {
+    var s = Math.abs(Math.round(seed)) % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  }
+
+  /* ---------------- share ---------------- */
+  var RC_W = 450, RC_H = 620, RC_SCALE = 2;
+  var F_JUA = S.display + ", 'Jua', 'Apple SD Gothic Neo', sans-serif";
+  var F_MONO = "'JetBrains Mono', 'Barlow Condensed', monospace";
+  var F_SANS = "'Pretendard', 'Apple SD Gothic Neo', sans-serif";
+
+  function rcRound(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+  function rcText(g, s, x, y, font, color, align) {
+    g.font = font; g.fillStyle = color; g.textAlign = align || 'left';
+    g.fillText(String(s), x, y);
+  }
+  function rcSpaced(g, s, x, y, font, color, sp) {
+    s = String(s);
+    g.font = font; g.fillStyle = color; g.textAlign = 'left';
+    var i, total = 0;
+    for (i = 0; i < s.length; i++) total += g.measureText(s[i]).width + sp;
+    total -= sp;
+    var px = x - total / 2;
+    for (i = 0; i < s.length; i++) { g.fillText(s[i], px, y); px += g.measureText(s[i]).width + sp; }
+  }
+  function rcDash(g, y, x1, x2, color) {
+    g.save();
+    g.strokeStyle = color; g.lineWidth = 1; g.setLineDash([4, 5]);
+    g.beginPath(); g.moveTo(x1, y); g.lineTo(x2, y); g.stroke();
+    g.restore();
+  }
+  function rcWrap(g, text, maxW) {
+    var words = String(text || '').split(' ');
+    var lines = [], cur = '';
+    for (var i = 0; i < words.length; i++) {
+      var test = cur ? cur + ' ' + words[i] : words[i];
+      if (g.measureText(test).width > maxW && cur) { lines.push(cur); cur = words[i]; }
+      else cur = test;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function drawReceiptCanvas() {
+    if (!lastRun) return null;
+    var c = document.createElement('canvas');
+    if (!c || !c.getContext) return null;
+    c.width = RC_W * RC_SCALE; c.height = RC_H * RC_SCALE;
+    var g = c.getContext('2d');
+    if (!g) return null;
+    g.scale(RC_SCALE, RC_SCALE);
+
+    var ink = '#3a2a1e', ink2 = '#6b5442', line = '#d8c5a6', green = '#3d6a4c', rose = '#b8493f';
+    var L = 44, R = RC_W - 44, CX = RC_W / 2;
+
+    var bg = g.createLinearGradient(0, 0, 0, RC_H);
+    bg.addColorStop(0, '#2b1a10'); bg.addColorStop(1, '#140d08');
+    g.fillStyle = bg; g.fillRect(0, 0, RC_W, RC_H);
+
+    var PX = 15, PY = 14, PW = RC_W - 30, PH = RC_H - 28, PB = PY + PH;
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = 18; g.shadowOffsetY = 8;
+    g.fillStyle = '#fffdf6';
+    rcRound(g, PX, PY, PW, PH, 4); g.fill();
+    g.restore();
+
+    /* torn bottom edge */
+    g.save(); g.fillStyle = '#150e08';
+    for (var sx = PX + 4; sx < PX + PW; sx += 10) {
+      g.beginPath(); g.arc(sx, PB + 1.5, 5, Math.PI, Math.PI * 2); g.fill();
+    }
+    g.restore();
+
+    rcSpaced(g, S.result.brand, CX, 44, '8px ' + F_MONO, ink2, 2.1);
+    rcDash(g, 54, L, R, line);
+    rcText(g, S.result.title, CX, 94, '34px ' + F_JUA, ink, 'center');
+    rcText(g, S.result.sub, CX, 111, '10px ' + F_MONO, ink2, 'center');
+    rcText(g, lastRun.when, CX, 126, '9.5px ' + F_MONO, ink2, 'center');
+    rcDash(g, 136, L, R, line);
+
+    function row(y, k, v) {
+      rcText(g, k, L, y, '10.5px ' + F_MONO, ink2, 'left');
+      rcText(g, v, R, y, '700 12px ' + F_MONO, ink, 'right');
+    }
+    row(160, S.result.kSold, lastRun.sold + S.unit);
+    row(181, S.result.kPerfect, lastRun.perfects + S.unit);
+    row(202, S.result.kCombo, '×' + lastRun.combo);
+    rcDash(g, 212, L, R, line);
+    row(236, S.result.kSales, moneyTxt(lastRun.sales));
+    row(257, S.result.kTips, moneyTxt(lastRun.tips));
+    rcDash(g, 267, L, R, line);
+
+    rcText(g, S.result.kTotal, L, 296, '16px ' + F_JUA, ink, 'left');
+    rcText(g, moneyTxt(lastRun.total), R, 302, '700 30px ' + F_MONO, green, 'right');
+
+    rcText(g, lastRun.isNew ? S.result.newBest : S.result.best.replace('{m}', moneyTxt(best)),
+      CX, 322, (lastRun.isNew ? '700 ' : '') + '10px ' + F_SANS, lastRun.isNew ? rose : ink2, 'center');
+
+    /* cheer strip */
+    g.font = '14px ' + F_JUA;
+    var lines = rcWrap(g, lastRun.cheer, 300);
+    if (lines.length > 3) lines = lines.slice(0, 3);
+    var boxH = lines.length * 20 + 34;
+    var boxY = 348;
+    g.save();
+    g.translate(CX, boxY);
+    g.rotate(-1 * Math.PI / 180);
+    g.fillStyle = '#f6e7c9';
+    rcRound(g, -165, 0, 330, boxH, 7); g.fill();
+    g.strokeStyle = 'rgba(58,36,21,.16)'; g.lineWidth = 1;
+    rcRound(g, -165, 0, 330, boxH, 7); g.stroke();
+    rcText(g, S.result.cheerK, 0, 18, '8.5px ' + F_MONO, '#9c7a56', 'center');
+    g.font = '14px ' + F_JUA; g.fillStyle = ink; g.textAlign = 'center';
+    for (var li = 0; li < lines.length; li++) g.fillText(lines[li], 0, 38 + li * 20);
+    g.restore();
+
+    /* barcode */
+    var rnd = seededRand(Math.round(lastRun.total) * 7919 + lastRun.sold * 131 + 11);
+    var bx = L + 4, top = RC_H - 92, bh = 34, bEnd = R - 4;
+    g.fillStyle = ink;
+    while (bx < bEnd - 2) {
+      var bw = 1 + Math.floor(rnd() * 3);
+      var gap = 1 + Math.floor(rnd() * 3);
+      var hh = bh - Math.floor(rnd() * 7);
+      if (bx + bw > bEnd) break;
+      g.fillRect(bx, top + (bh - hh), bw, hh);
+      bx += bw + gap;
+    }
+    rcSpaced(g, 'NO. ' + (lastRun.when || '').replace(/[^0-9]/g, '').slice(0, 12) + ' · ' + lastRun.sold + S.unit, CX, RC_H - 46, '7.5px ' + F_MONO, ink2, 1.2);
+    rcSpaced(g, S.result.foot, CX, RC_H - 32, '7.5px ' + F_MONO, ink2, 2.2);
+    return c;
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    var parts = String(dataUrl).split(',');
+    var mime = (/:([^;]+);/.exec(parts[0]) || [null, 'image/png'])[1];
+    var bin = window.atob(parts[1]);
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
+  function flash() {
+    var d = document.createElement('div');
+    d.className = 'flash';
+    $('stage').appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 470);
+  }
+  function resToast(msg) {
+    var el = $('resToast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+    setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+  function downloadUrl(url, name) {
+    var a = $('rcDownload');
+    if (!a) return;
+    try { a.setAttribute('download', name); } catch (e) {}
+    try { a.href = url; } catch (e2) {}
+    try { a.click(); } catch (e3) {}
+  }
+  function shareText() {
+    if (!lastRun) return '';
+    return S.result.shareText
+      .replace('{m}', moneyTxt(lastRun.total))
+      .replace('{n}', String(lastRun.sold));
+  }
+  function shareReceipt(forceDownload) {
+    if (!lastRun) return false;
+    var c = null, url = null;
+    try { c = drawReceiptCanvas(); } catch (e) { c = null; }
+    if (!c) { resToast(S.result.shareFail); return false; }
+    try { url = c.toDataURL('image/png'); } catch (e2) { resToast(S.result.shareFail); return false; }
+    if (!url || url.length < 200) { resToast(S.result.shareFail); return false; }
+
+    var name = S.result.file;
+    flash(); sfx.shutter();
+
+    if (!forceDownload && typeof navigator !== 'undefined' && navigator.share) {
+      var file = null;
+      try { file = new File([dataUrlToBlob(url)], name, { type: 'image/png' }); } catch (e3) { file = null; }
+      if (file) {
+        var will = true;
+        try { if (navigator.canShare) will = navigator.canShare({ files: [file] }); } catch (e4) { will = false; }
+        if (will) {
+          try {
+            var res = navigator.share({ files: [file], title: S.result.shareTitle, text: shareText() });
+            if (res && typeof res.then === 'function') {
+              res.then(function () {}, function (err) {
+                if (err && err.name === 'AbortError') return;
+                downloadUrl(url, name); resToast(S.result.shareReady);
+              });
+            }
+            return true;
+          } catch (e5) {}
+        }
+      }
+    }
+    downloadUrl(url, name);
+    resToast(S.result.shareReady);
+    return true;
+  }
+
+  /* ---------------- wiring ---------------- */
+  function snow() {
+    var box = $('snow');
+    if (!box) return;
+    box.innerHTML = '';
+    for (var i = 0; i < 14; i++) {
+      var d = document.createElement('i');
+      d.style.left = (Math.random() * 100) + '%';
+      d.style.animationDuration = (7 + Math.random() * 9) + 's';
+      d.style.animationDelay = (-Math.random() * 12) + 's';
+      var sz = 2 + Math.random() * 4;
+      d.style.width = sz + 'px'; d.style.height = sz + 'px';
+      d.style.opacity = 0.35 + Math.random() * 0.5;
+      box.appendChild(d);
+    }
+  }
+
+  function onCanvasTap(ev) {
+    if (state !== 'play') return;
+    var rect = cv.getBoundingClientRect();
+    var x = ((ev.clientX - rect.left) / rect.width) * W;
+    var y = ((ev.clientY - rect.top) / rect.height) * H;
+    var bestI = -1, bestD = 1e9;
+    for (var i = 0; i < 6; i++) {
+      var dx = x - cx[i % 3], dy = y - cy[Math.floor(i / 3)];
+      var d = dx * dx + dy * dy;
+      if (d < bestD) { bestD = d; bestI = i; }
+    }
+    if (bestD > 68 * 68) return;
+    onMoldTap(bestI);
+  }
+
+  function bind() {
+    if (cv) {
+      cv.addEventListener('pointerdown', onCanvasTap);
+    }
+    var fb = document.querySelectorAll('.fillBtn');
+    for (var i = 0; i < fb.length; i++) {
+      (function (el) {
+        el.addEventListener('click', function () {
+          fillSel = parseInt(el.getAttribute('data-f'), 10);
+          for (var k = 0; k < fb.length; k++) fb[k].classList.toggle('sel', k === fillSel);
+          sfx.tap();
+        });
+      })(fb[i]);
+    }
+    var tr = document.querySelectorAll('.traySlot');
+    for (var j = 0; j < tr.length; j++) {
+      (function (el) {
+        el.addEventListener('click', function () { onTrayTap(parseInt(el.getAttribute('data-i'), 10)); });
+      })(tr[j]);
+    }
+    $('startBtn').addEventListener('click', function () { ac(); startGame(); });
+    $('howBtn').addEventListener('click', function () { $('howto').classList.remove('hidden'); });
+    $('howClose').addEventListener('click', function () { $('howto').classList.add('hidden'); });
+    $('retryBtn').addEventListener('click', function () { ac(); startGame(); });
+    $('shareBtn').addEventListener('click', function () { shareReceipt(false); });
+    window.addEventListener('resize', function () { fitCanvas(); });
+  }
+
+  /* ---------------- boot ---------------- */
+  function loop(ts) {
+    var last = loop._t || ts;
+    var dt = Math.min(60, Math.max(0, ts - last));
+    loop._t = ts;
+    if (state === 'play') tick(dt);
+    else runClock += dt * 0.4;
+    draw();
+    updateBadges();
+    requestAnimationFrame(loop);
+  }
+
+  function boot() {
+    applyLang();
+    resetRun();
+    fitCanvas();
+    bind();
+    snow();
+    draw();
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && state === 'play') { /* keep it fair: no pause */ }
+    });
+    requestAnimationFrame(loop);
+    renderAll();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  /* ---------------- test surface ---------------- */
+  window.__bungeo = {
+    get state() { return state; },
+    get molds() { return molds; },
+    get tray() { return tray; },
+    get cust() { return cust; },
+    get money() { return money; },
+    get sales() { return sales; },
+    get tips() { return tips; },
+    get sold() { return sold; },
+    get perfects() { return perfects; },
+    get combo() { return combo; },
+    get bestComboRun() { return bestComboRun; },
+    get timeLeft() { return timeLeft; },
+    get fever() { return feverOn; },
+    get lastRun() { return lastRun; },
+    get fillSel() { return fillSel; },
+    start: startGame,
+    tick: tick,
+    tap: onMoldTap,
+    trayTap: onTrayTap,
+    setFill: function (f) { fillSel = f; },
+    newCustomer: newCustomer,
+    gameOver: gameOver,
+    shareText: shareText,
+    drawReceipt: drawReceiptCanvas,
+    ZONES: ZONES,
+    resetRun: resetRun,
+    setState: function (s) { state = s; },
+    setTimeLeft: function (v) { timeLeft = v; },
+    cfg: { RUN_MS: RUN_MS, BASE: BASE, BONUS: BONUS, TIP_MAX: TIP_MAX, FEVER_AT: FEVER_AT, TRAY_MAX: TRAY_MAX }
+  };
+})();
+
+</script>
+</body>
+</html>
