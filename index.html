@@ -2034,8 +2034,9 @@ var S = {
   }
 
   function boot() {
+    window.__pre = window.__pre || [];
     ['cat-base.png', 'cat-happy.png', 'cat-rush.png', 'bg.jpg'].forEach(function (f) {
-      var im = new Image(); im.src = f;
+      var im = new Image(); im.src = f; window.__pre.push(im);
     });
     applyLang();
     resetRun();
